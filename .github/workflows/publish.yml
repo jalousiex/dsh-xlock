@@ -18,6 +18,14 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v5
 
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Install trusted-publishing-capable npm
+        run: npm install --global npm@latest
+
       - name: Install test dependency
         run: npm install --ignore-scripts --no-audit --no-fund --no-package-lock
 
