@@ -868,14 +868,19 @@ section('live.mjs 活跃度判定（writing / silent，不做新鲜度截断）'
 // ═══════════════════════════════ 宿主半 index.js ══════════════════════
 section('index.js 宿主半（真实 schemastery）')
 {
-  // 整包复制到临时目录 + node_modules junction（真实 ESM 解析链）。
+  // 整包复制到临时目录 + 最小依赖闭包（真实 ESM 解析链）。
   const hostDir = join(fxRoot, 'host-half')
   cpSync(pkg, hostDir, { recursive: true, filter: (s) => !s.includes('node_modules') && !s.includes(`${fxRoot}\\home`) })
   // 不写死机器路径：优先用运行时环境，再退到常见 profile 位置（跨机可跑）。
   const schemasteryPath = resolveSchemasteryPath()
-  const nmDir = join(hostDir, 'node_modules', '@deepseek-ai')
-  mkdirSync(nmDir, { recursive: true })
-  cpSync(schemasteryPath, join(nmDir, 'schemastery'), { recursive: true })
+  const sourceNodeModules = dirname(dirname(schemasteryPath))
+  for (const dependency of ['@deepseek-ai/schemastery', '@deepseek-ai/cosmokit', '@standard-schema/spec']) {
+    const source = join(sourceNodeModules, dependency)
+    if (!existsSync(join(source, 'package.json'))) throw new Error(`测试依赖缺失: ${source}`)
+    const target = join(hostDir, 'node_modules', dependency)
+    mkdirSync(dirname(target), { recursive: true })
+    cpSync(source, target, { recursive: true })
+  }
   // 用宿主半同款 require 方式加载（其 ESM 入口）。
   const require_ = createRequire(join(hostDir, 'index.js'))
   let hostMod = null

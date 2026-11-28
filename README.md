@@ -42,13 +42,30 @@ DSH 原生工具 `xlock` 同名同语义（GUI / mobile 可达）。
 
 ## 安装
 
-本仓库是开发用源码目录，不直接发布到 npm。profile 的 `dependencies` 写 `file:` 相对路径指向本目录，`pnpm install` 后应为真实目录（非 Junction）。装后重启 DSH。
+- **开发机 170**：profile 的 `dependencies` 写 `file:` 相对路径指向本目录，`pnpm install` 后应为真实目录（非 Junction）。装后重启 DSH。
+- **其它机器**：从 npm registry 安装正式版本。
 
 另一台机器（同步盘带过去源码后）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.dsh\dsh-plugins\dsh-xlock\install-into-profile.ps1" -ProfileName desktop
 ```
+
+## 发布
+
+发布统一走 GitHub Actions OIDC，不在本机保存长期 npm token。
+
+npm Trusted Publisher 一次性登记：
+
+| 字段 | 值 |
+| --- | --- |
+| Provider | GitHub Actions |
+| Organization or user | `jalousiex` |
+| Repository | `dsh-xlock` |
+| Workflow filename | `publish.yml` |
+| Environment name | `npm-publish` |
+
+GitHub 仓库需保留同名 environment。以后按顺序修改源码、运行测试、提升 `package.json` 版本，再推送 `v<version>` tag；Actions 会校验 tag、运行测试、核对 tarball 内容并用 provenance 发布到 npm。
 
 ## 边界
 
